@@ -251,7 +251,7 @@ document.getElementById("stVocab").textContent=MODEL.vocab.size;
 
 /* ---------- URL forensics + red-flag rules ---------- */
 const RULES=[
- {re:/(পিন|pin)\b/i,w:26,t:"Asks for your PIN",d:"bKash/Nagad never ask for your PIN. Anyone asking is a scammer. · বিকাশ কখনো পিন চায় না।"},
+ {re:/(পিন|\bpin\b)/i,w:26,t:"Asks for your PIN",d:"bKash/Nagad never ask for your PIN. Anyone asking is a scammer. · বিকাশ কখনো পিন চায় না।"},
  {re:/(otp|ওটিপি|verification code|ভেরিফিকেশন কোড)/i,w:22,t:"Asks for OTP / code",d:"Sharing an OTP hands over your account. Real alerts say never share it. · OTP শেয়ার মানেই অ্যাকাউন্ট হস্তান্তর।"},
  {re:/(জিতেছেন|জিতেছ|won|winner|lottery|লটারি|prize|পুরস্কার|বোনাস|bonus)/i,w:20,t:"Prize / lottery bait",d:"You cannot win a lottery you never entered. · অংশ না নেওয়া লটারিতে জেতা যায় না।"},
  {re:/(বন্ধ|blocked|suspended|deactivat|হ্যাক|hack|জরুরি|urgent|immediately|এখনই|within 24)/i,w:16,t:"Fear + urgency pressure",d:"Scammers rush you so you cannot think or verify. · তাড়াহুড়া করানোই প্রতারণার কৌশল।"},
