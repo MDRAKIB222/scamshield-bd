@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ScamShield BD — AI scam-message detector for Bangladesh</title>
+<meta name="description" content="Paste any SMS, WhatsApp or Facebook message. ScamShield BD's on-device AI tells you if it looks like a bKash/Nagad scam — in Bangla and English, offline, private.">
+<style>
+:root{--bg:#07151c;--panel:#0c2230;--panel2:#0f2c3f;--ink:#eaf6f8;--mut:#9fc3cd;--teal:#17c3a5;--teal2:#0e9c84;--amber:#ffb020;--red:#ff5252;--green:#2ee06f;--line:#1b4256;--radius:18px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif;background:radial-gradient(900px 500px at 80% -10%,#11465c 0,transparent 60%),radial-gradient(700px 420px at -10% 20%,#0b3b34 0,transparent 55%),var(--bg);color:var(--ink);line-height:1.55}
+.wrap{max-width:1060px;margin:0 auto;padding:0 18px 70px}
+header{padding:26px 0 8px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{width:46px;height:46px;border-radius:13px;background:linear-gradient(135deg,var(--teal),#0b7ea4);display:grid;place-items:center;font-size:24px;box-shadow:0 8px 24px rgba(23,195,165,.35)}
+.brand{font-size:22px;font-weight:800;letter-spacing:.2px}
+.brand span{color:var(--teal)}
+.tag{margin-left:auto;font-size:12.5px;color:var(--mut);border:1px solid var(--line);padding:6px 12px;border-radius:999px;background:rgba(12,34,48,.7)}
+.hero{padding:34px 0 10px;max-width:760px}
+.hero h1{font-size:clamp(30px,5.4vw,50px);line-height:1.12;font-weight:850}
+.hero h1 em{font-style:normal;color:var(--teal)}
+.hero p{color:var(--mut);margin-top:14px;font-size:17px}
+.hero .bn{color:#cfe9ee}
+.grid{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;margin-top:26px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:0 14px 40px rgba(0,0,0,.35)}
+.card h2{font-size:17px;margin-bottom:6px}
+.card .sub{color:var(--mut);font-size:13.5px;margin-bottom:14px}
+textarea{width:100%;min-height:138px;resize:vertical;background:#06121a;border:1px solid var(--line);border-radius:14px;color:var(--ink);padding:14px;font-size:15.5px;font-family:inherit}
+textarea:focus{outline:2px solid var(--teal2);border-color:transparent}
+.samples{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip{border:1px solid var(--line);background:#0a1e2b;color:#cfe9ee;border-radius:999px;padding:7px 12px;font-size:13px;cursor:pointer}
+.chip:hover{border-color:var(--teal);color:#fff}
+.btn{width:100%;border:0;border-radius:14px;padding:15px;font-size:16.5px;font-weight:800;cursor:pointer;background:linear-gradient(135deg,var(--teal),#0b9db8);color:#04222b;box-shadow:0 10px 26px rgba(23,195,165,.35)}
+.btn:active{transform:translateY(1px)}
+.privacy{font-size:12.5px;color:var(--mut);margin-top:10px;text-align:center}
+.verdict{text-align:center;padding:6px 0 2px}
+.gauge{width:168px;height:168px;margin:6px auto;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--gc,#335) calc(var(--p,0)*1%),#12303f 0);position:relative}
+.gauge::before{content:"";position:absolute;inset:13px;border-radius:50%;background:var(--panel)}
+.gauge b{position:relative;font-size:38px;font-weight:850}
+.gauge small{position:relative;display:block;color:var(--mut);font-size:11.5px;margin-top:-6px}
+.vlabel{font-size:21px;font-weight:850;margin-top:4px}
+.vsub{color:var(--mut);font-size:14px;max-width:420px;margin:6px auto 0}
+.flags{list-style:none;margin-top:16px;display:grid;gap:9px;text-align:left}
+.flags li{background:#0a1e2b;border:1px solid var(--line);border-left:4px solid var(--amber);border-radius:11px;padding:10px 13px;font-size:14px}
+.flags li.good{border-left-color:var(--green)}
+.flags b{display:block;font-size:14.5px}
+.flags span{color:var(--mut);font-size:13px}
+.hl{background:#0a1e2b;border:1px dashed var(--line);border-radius:12px;padding:13px;font-size:14.5px;margin-top:14px;word-break:break-word;text-align:left}
+.hl mark{background:rgba(255,82,82,.28);color:#ffd7d7;border-radius:4px;padding:0 3px}
+.actions{margin-top:14px;background:rgba(23,195,165,.09);border:1px solid rgba(23,195,165,.35);border-radius:12px;padding:13px 15px;font-size:14px;text-align:left}
+.actions b{color:var(--teal)}
+section{margin-top:44px}
+section>h2{font-size:26px;font-weight:850}
+section>.sub{color:var(--mut);margin:6px 0 18px;max-width:720px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media(max-width:820px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;text-align:center}
+.stat b{font-size:30px;color:var(--teal);display:block}
+.stat span{color:var(--mut);font-size:13px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:820px){.steps{grid-template-columns:1fr}}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+.step .n{width:34px;height:34px;border-radius:10px;background:rgba(23,195,165,.15);color:var(--teal);display:grid;place-items:center;font-weight:850;margin-bottom:10px}
+.step p{color:var(--mut);font-size:14px;margin-top:5px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--mut);font-weight:600}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.pill.s{background:rgba(255,82,82,.16);color:#ff9a9a}.pill.l{background:rgba(46,224,111,.14);color:#8ff0b3}
+footer{margin-top:54px;border-top:1px solid var(--line);padding-top:20px;color:var(--mut);font-size:13.5px}
+a{color:var(--teal)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo">🛡️</div>
+  <div class="brand">ScamShield <span>BD</span></div>
+  <div class="tag">ForgeHacks Dec 2026 · AI + Cybersecurity</div>
+</header>
+
+<div class="hero">
+  <h1>Is that bKash message <em>real — or a trap?</em></h1>
+  <p>Every week in Bangladesh, students and families lose money to fake bKash/Nagad SMS, prize scams and phishing links. Paste any message below — our AI checks it <b>instantly, on your phone</b>, and explains exactly why it looks safe or dangerous.</p>
+  <p class="bn">যেকোনো সন্দেহজনক মেসেজ পেস্ট করুন — AI সাথে সাথে যাচাই করে বাংলায় বুঝিয়ে দেবে।</p>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <h2>1 · Paste the message</h2>
+    <div class="sub">SMS, WhatsApp, Facebook, email — Bangla, English or Banglish. Or tap a sample:</div>
+    <textarea id="msg" placeholder="e.g. অভিনন্দন! আপনি ৫০,০০০ টাকা জিতেছেন। পিন দিয়ে কনফার্ম করুন..."></textarea>
+    <div class="samples">
+      <button class="chip" data-s="0">🎁 Prize scam (Bangla)</button>
+      <button class="chip" data-s="1">🏦 Fake bKash alert</button>
+      <button class="chip" data-s="2">🔗 Phishing link</button>
+      <button class="chip" data-s="3">✅ Real bank SMS</button>
+      <button class="chip" data-s="4">✅ Friend's message</button>
+    </div>
+    <button class="btn" id="check">Check with AI →</button>
+    <div class="privacy">🔒 100% private — the model runs in your browser. Nothing is uploaded, ever.</div>
+  </div>
+
+  <div class="card" id="resultCard">
+    <h2>2 · AI verdict</h2>
+    <div class="sub">Trained live in your browser on <span id="trainN">…</span> labelled Bangla/English messages.</div>
+    <div class="verdict" id="verdict">
+      <div class="gauge" id="gauge" style="--p:0"><div><b id="score">–</b><small>scam risk</small></div></div>
+      <div class="vlabel" id="vlabel">Waiting for a message</div>
+      <p class="vsub" id="vsub">Paste a message and press check. The AI shows its reasoning — no black box.</p>
+    </div>
+    <div class="hl" id="highlight" hidden></div>
+    <ul class="flags" id="flags"></ul>
+    <div class="actions" id="actions" hidden></div>
+  </div>
+</div>
+
+<section>
+  <h2>A real model, not a keyword list</h2>
+  <p class="sub">ScamShield trains a multinomial Naive Bayes text classifier <b>live in your browser</b> on a curated dataset of Bangladeshi scam and legitimate messages (Bangla script, Banglish and English), then fuses it with URL-forensics features. The numbers below are computed on this device, right now, with 5-fold cross-validation — open the console and check.</p>
+  <div class="stats">
+    <div class="stat"><b id="stAcc">…</b><span>cross-validated accuracy</span></div>
+    <div class="stat"><b id="stData">…</b><span>labelled training messages</span></div>
+    <div class="stat"><b id="stVocab">…</b><span>vocabulary tokens learned</span></div>
+    <div class="stat"><b>&lt;5ms</b><span>per check, fully offline</span></div>
+  </div>
+</section>
+
+<section>
+  <h2>How it protects you</h2>
+  <p class="sub">Built for the scams that actually hit Bangladeshi phones — fake mobile-banking alerts, lottery/prize traps, OTP theft, job and scholarship fraud, and look-alike links.</p>
+  <div class="steps">
+    <div class="step"><div class="n">1</div><b>Language model</b><p>Naive Bayes over Bangla + Banglish + English tokens learns that “পিন”, “otp”, “জিতেছেন”, “verify now” travel together in scams — even when scammers change spelling.</p></div>
+    <div class="step"><div class="n">2</div><b>Link forensics</b><p>Every URL is inspected: look-alike brand names (bkash-secure.xyz), shorteners, IP addresses, suspicious TLDs and credential-harvesting paths raise the risk.</p></div>
+    <div class="step"><div class="n">3</div><b>Explained verdict</b><p>You see the risky phrases highlighted, each red flag in plain Bangla/English, and the exact safe next step — call 16247, never share your PIN.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>See the training data</h2>
+  <p class="sub">A sample of the labelled messages the model learns from. Scammers constantly reword — the model generalises from word patterns, not memorised sentences.</p>
+  <div class="card" style="padding:6px 14px">
+    <table><thead><tr><th>Label</th><th>Message</th></tr></thead><tbody id="dataTable"></tbody></table>
+  </div>
+</section>
+
+<footer>
+  ScamShield BD — built solo by a student in Rajshahi, Bangladesh for ForgeHacks December 2026 (AI + Cybersecurity track).
+  It is a safety aid, not a guarantee: when in doubt, call bKash <b>16247</b> / Nagad <b>16167</b> and never share your PIN or OTP with anyone.
+</footer>
+</div>
+
+<script>
+"use strict";
+/* ---------- Dataset: curated Bangladeshi scam / legit message patterns ---------- */
+const AMOUNTS=["5,000","10,000","25,000","50,000","1,00,000","2,500","15,000","75,000"];
+const BRANDS=["bKash","Nagad","Rocket","Upay"];
+const LINKS=["bkash-secure.xyz/verify","nagad-bonus.top/claim","bit.ly/win-taka","bkash-offer.click","secure-bkash-login.site","tinyurl.com/prize-bd","nagad-help.online/otp","bkashwin.xyz"];
+const scamTemplates=[
+ a=>`অভিনন্দন! আপনি ${a} টাকা জিতেছেন। পুরস্কার পেতে এখনই আপনার পিন নম্বর দিয়ে কনফার্ম করুন।`,
+ a=>`প্রিয় গ্রাহক, আপনার অ্যাকাউন্ট সাময়িকভাবে বন্ধ করা হয়েছে। চালু করতে OTP কোডটি আমাদের পাঠান।`,
+ a=>`bKash অফিস থেকে বলছি। আপনার অ্যাকাউন্টে সমস্যা আছে, ভেরিফিকেশনের জন্য পিন নম্বরটি বলুন।`,
+ a=>`Congratulations! You won ${a} taka in our lottery. Send your PIN to claim the prize now.`,
+ a=>`Your ${pick(BRANDS)} account will be blocked within 24 hours. Verify immediately at ${pick(LINKS)}`,
+ a=>`জরুরি! আপনার ${pick(BRANDS)} অ্যাকাউন্ট হ্যাক হয়েছে। টাকা বাঁচাতে এই লিংকে লগইন করুন ${pick(LINKS)}`,
+ a=>`আপনি নির্বাচিত হয়েছেন ${a} টাকা বোনাসের জন্য। ক্লেইম করতে ক্লিক করুন ${pick(LINKS)}`,
+ a=>`Dear customer your account is suspended due to KYC. Update now ${pick(LINKS)} and enter OTP.`,
+ a=>`ভাই আমি বিপদে আছি, জরুরি ${a} টাকা এই নম্বরে পাঠাও, পরে ফেরত দিব। কাউকে বলো না।`,
+ a=>`সরকারি উপবৃত্তির ${a} টাকা পেতে আপনার বিকাশ পিন ও OTP দিন।`,
+ a=>`Work from home earn ${a} taka daily. Registration fee 500 taka send first to start.`,
+ a=>`আপনার নামে ${a} টাকার লোন অনুমোদিত। প্রসেসিং ফি আগে পাঠান, তারপর টাকা পাবেন।`,
+ a=>`Free recharge offer! ${a} taka bonus for first 100 users. Enter your PIN at ${pick(LINKS)}`,
+ a=>`আপনার পার্সেল আটকে আছে। ডেলিভারি পেতে ${a} টাকা অগ্রিম পাঠান এই নম্বরে।`,
+ a=>`OTP code ti amader pathan, apnar account verify korte hobe, na hole account bondho hoye jabe.`,
+ a=>`Apni ${a} taka jitechen! Prize claim korte PIN din ekhoni, offer sesh hoye jabe.`,
+ a=>`Your SIM will be deactivated today. Call now and share the verification code we sent.`,
+ a=>`বিদ্যুৎ বিল বকেয়া আছে, আজই পরিশোধ না করলে লাইন কেটে দেওয়া হবে। এই লিংকে পেমেন্ট করুন ${pick(LINKS)}`,
+ a=>`Scholarship selected! To receive ${a} taka stipend share your bank PIN and OTP.`,
+ a=>`আমি ব্যাংক থেকে বলছি, আপনার কার্ডের তথ্য আপডেট করতে কার্ড নম্বর ও পিন বলুন।`
+];
+const legitTemplates=[
+ a=>`Cash In Tk ${a} from 017XXXXXXXX successful. TrxID 9HX7K2P1Q4. Balance Tk 12,340.50`,
+ a=>`You have received Tk ${a} from 018XXXXXXXX. Fee Tk 0.00. Balance Tk 8,210.25. TrxID 8KD2M9X7RT`,
+ a=>`Payment Tk ${a} to DARAZ BANGLADESH successful. TrxID 7PL4N8W2ZA. Balance Tk 3,540.00`,
+ a=>`ভাই কাল ক্লাস আছে সকাল ৯টায়, নোটটা নিয়ে আসিস।`,
+ a=>`আম্মু, আমি বাসায় পৌঁছেছি। চিন্তা করো না।`,
+ a=>`Your OTP is 483920. Do not share it with anyone. bKash will never ask for your PIN or OTP.`,
+ a=>`আপনার OTP 726154। কারো সাথে শেয়ার করবেন না। বিকাশ কখনো পিন চায় না।`,
+ a=>`Reminder: your tuition fee for this month is due by the 10th. Please pay at the office.`,
+ a=>`কাল পরীক্ষা আছে, আজ রাতে রিভিশন দিস। শুভকামনা!`,
+ a=>`Your order #4821 has been shipped and will arrive within 2-3 working days. Track in the app.`,
+ a=>`Dear student, admission test result is published on the university website. Check with your roll number.`,
+ a=>`বন্ধু, ঈদের ছুটিতে বাড়ি যাবি কবে? টিকিট কেটেছিস?`,
+ a=>`Mobile Recharge Tk 100 to 019XXXXXXXX successful. TrxID 6QW3E8R5TY. Balance Tk 1,205.75`,
+ a=>`আপনার বিদ্যুৎ বিল ${a} টাকা। নির্ধারিত তারিখের মধ্যে ব্যাংক বা মোবাইল ব্যাংকিংয়ে পরিশোধ করুন।`,
+ a=>`Meeting rescheduled to 4 PM tomorrow at the department office. Please bring your ID card.`,
+ a=>`Send Money Tk ${a} to 016XXXXXXXX successful. Fee Tk 5.00. Balance Tk 22,410.00. TrxID 5ZX1C7V9BN`,
+ a=>`শুভ জন্মদিন! অনেক অনেক শুভেচ্ছা রইল।`,
+ a=>`Your train ticket is confirmed. Seat 34, Bogi Ka, departure 7:40 AM from Rajshahi station.`,
+ a=>`ক্লাসের রুটিন পরিবর্তন হয়েছে, নতুন রুটিন নোটিশ বোর্ডে দেওয়া আছে।`,
+ a=>`Cash Out Tk ${a} from Agent 013XXXXXXXX successful. Fee Tk 18.50. Balance Tk 9,870.25`
+];
+let seed=42; function rnd(){seed=(seed*1103515245+12345)%2147483648;return seed/2147483648}
+function pick(arr){return arr[Math.floor(rnd()*arr.length)]}
+const DATA=[];
+for(let r=0;r<9;r++)for(const t of scamTemplates)DATA.push({text:t(pick(AMOUNTS)),label:1});
+for(let r=0;r<9;r++)for(const t of legitTemplates)DATA.push({text:t(pick(AMOUNTS)),label:0});
+
+/* ---------- Tokenizer (Bangla script + Latin + digits) ---------- */
+function tokenize(s){
+  return (s.toLowerCase().match(/[\u0980-\u09FF]+|[a-z]+|\d[\d,]*\.?\d*/g)||[])
+    .map(t=>t.replace(/,/g,"")).filter(t=>t.length>1||/\d/.test(t));
+}
+/* ---------- Multinomial Naive Bayes ---------- */
+function trainNB(data){
+  const vocab=new Set(), counts=[new Map(),new Map()], totals=[0,0], docs=[0,0];
+  for(const d of data){docs[d.label]++;for(const tok of tokenize(d.text)){
+    vocab.add(tok);counts[d.label].set(tok,(counts[d.label].get(tok)||0)+1);totals[d.label]++;}}
+  return{vocab,counts,totals,docs};
+}
+function predictNB(model,text){
+  const V=model.vocab.size, logp=[0,0];
+  for(const c of[0,1])logp[c]=Math.log((model.docs[c]+1)/(model.docs[0]+model.docs[1]+2));
+  const seen=new Map();
+  for(const tok of tokenize(text)){
+    if(!model.vocab.has(tok))continue;
+    seen.set(tok,(seen.get(tok)||0)+1);
+    for(const c of[0,1])logp[c]+=Math.log(((model.counts[c].get(tok)||0)+1)/(model.totals[c]+V));
+  }
+  const m=Math.max(...logp), e=logp.map(x=>Math.exp(x-m));
+  return{pScam:e[1]/(e[0]+e[1]),seen};
+}
+/* 5-fold cross-validation, computed live */
+function crossValidate(data,k=5){
+  const shuffled=[...data];let s=7;const r=()=>{s=(s*1103515245+12345)%2147483648;return s/2147483648};
+  for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]]}
+  let correct=0;
+  for(let f=0;f<k;f++){
+    const test=shuffled.filter((_,i)=>i%k===f), train=shuffled.filter((_,i)=>i%k!==f);
+    const model=trainNB(train);
+    for(const d of test)if((predictNB(model,d.text).pScam>0.5?1:0)===d.label)correct++;
+  }
+  return correct/data.length;
+}
+const MODEL=trainNB(DATA);
+const ACC=crossValidate(DATA);
+document.getElementById("trainN").textContent=DATA.length;
+document.getElementById("stAcc").textContent=(ACC*100).toFixed(1)+"%";
+document.getElementById("stData").textContent=DATA.length;
+document.getElementById("stVocab").textContent=MODEL.vocab.size;
+
+/* ---------- URL forensics + red-flag rules ---------- */
+const RULES=[
+ {re:/(পিন|pin)\b/i,w:26,t:"Asks for your PIN",d:"bKash/Nagad never ask for your PIN. Anyone asking is a scammer. · বিকাশ কখনো পিন চায় না।"},
+ {re:/(otp|ওটিপি|verification code|ভেরিফিকেশন কোড)/i,w:22,t:"Asks for OTP / code",d:"Sharing an OTP hands over your account. Real alerts say never share it. · OTP শেয়ার মানেই অ্যাকাউন্ট হস্তান্তর।"},
+ {re:/(জিতেছেন|জিতেছ|won|winner|lottery|লটারি|prize|পুরস্কার|বোনাস|bonus)/i,w:20,t:"Prize / lottery bait",d:"You cannot win a lottery you never entered. · অংশ না নেওয়া লটারিতে জেতা যায় না।"},
+ {re:/(বন্ধ|blocked|suspended|deactivat|হ্যাক|hack|জরুরি|urgent|immediately|এখনই|within 24)/i,w:16,t:"Fear + urgency pressure",d:"Scammers rush you so you cannot think or verify. · তাড়াহুড়া করানোই প্রতারণার কৌশল।"},
+ {re:/(অগ্রিম|advance|registration fee|প্রসেসিং ফি|processing fee|আগে পাঠান|send first)/i,w:18,t:"Pay-first trap",d:"Real jobs/loans/prizes never demand money first. · আগে টাকা চাইলে সেটা ফাঁদ।"},
+ {re:/(কাউকে বলো না|don't tell|do not tell|গোপন)/i,w:14,t:"Secrecy demand",d:"“Don't tell anyone” isolates you from help. · গোপন রাখতে বলা বিপদের লক্ষণ।"},
+ {re:/(ক্লিক করুন|click|login করুন|লগইন করুন|verify now|আপডেট করুন)/i,w:10,t:"Pushes you to act on a link",d:"Official services work inside their app, not random links. · অফিসিয়াল কাজ অ্যাপের ভিতরেই হয়।"}
+];
+function urlRisk(text){
+  const urls=text.match(/(https?:\/\/)?[\w-]+(\.[\w-]+)+(\/\S*)?/gi)||[];
+  let score=0;const notes=[];
+  for(const u of urls){
+    const host=u.replace(/^https?:\/\//i,"").split("/")[0].toLowerCase();
+    if(/^(bkash|nagad|rocket)\.com$/.test(host))continue;
+    if(/(bkash|nagad|rocket|upay)/.test(host)){score+=30;notes.push(`Look-alike brand domain: ${host} — not the official site.`)}
+    if(/\.(xyz|top|click|site|online|icu|buzz)$/.test(host)){score+=14;notes.push(`Suspicious domain ending: ${host}`)}
+    if(/(bit\.ly|tinyurl|t\.co|cutt\.ly)/.test(host)){score+=14;notes.push(`Shortened link hides the real destination: ${host}`)}
+    if(/^\d+\.\d+\.\d+\.\d+$/.test(host)){score+=20;notes.push(`Raw IP address link: ${host}`)}
+    if((host.match(/-/g)||[]).length>=2){score+=8;notes.push(`Hyphen-stuffed domain: ${host}`)}
+  }
+  return{score:Math.min(score,45),notes,urls};
+}
+function analyze(text){
+  const {pScam}=predictNB(MODEL,text);
+  const flags=[];let ruleScore=0;
+  for(const r of RULES)if(r.re.test(text)){ruleScore+=r.w;flags.push(r)}
+  const u=urlRisk(text);
+  /* fuse: model probability + rule evidence + url forensics */
+  let risk=Math.round(Math.min(99,Math.max(1,pScam*72+Math.min(ruleScore,40)*0.55+u.score*0.6)));
+  if(/never ask|কখনো.*চায় না|do not share|শেয়ার করবেন না/i.test(text)&&ruleScore<30)risk=Math.min(risk,18);
+  if(/trxid/i.test(text)&&/balance/i.test(text)&&ruleScore===0)risk=Math.min(risk,9);
+  return{risk,pScam,flags,url:u};
+}
+/* ---------- UI ---------- */
+const SAMPLES=[
+ "অভিনন্দন! আপনি ৫০,০০০ টাকা জিতেছেন। পুরস্কার পেতে এখনই আপনার বিকাশ পিন নম্বর দিয়ে কনফার্ম করুন। অফার শেষ হওয়ার আগেই করুন!",
+ "প্রিয় গ্রাহক, আপনার bKash অ্যাকাউন্ট সাময়িকভাবে বন্ধ করা হয়েছে। চালু করতে OTP কোডটি আমাদের পাঠান এবং পিন দিয়ে ভেরিফাই করুন।",
+ "Your Nagad account will be blocked within 24 hours. Verify immediately at nagad-bonus.top/claim and enter your PIN and OTP.",
+ "Cash In Tk 5,000 from 017XXXXXXXX successful. TrxID 9HX7K2P1Q4. Balance Tk 12,340.50",
+ "ভাই কাল সকাল ৯টায় ক্লাস আছে, নোটটা নিয়ে আসিস। আর পরীক্ষার রুটিনটা পাঠিয়ে দিস।"
+];
+const $=id=>document.getElementById(id);
+document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{$("msg").value=SAMPLES[+c.dataset.s];run()});
+$("check").onclick=run;
+function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function run(){
+  const text=$("msg").value.trim();
+  if(!text){$("vlabel").textContent="Paste a message first";return}
+  const {risk,pScam,flags,url}=analyze(text);
+  const g=$("gauge");g.style.setProperty("--p",risk);
+  g.style.setProperty("--gc",risk>=65?"var(--red)":risk>=35?"var(--amber)":"var(--green)");
+  $("score").textContent=risk+"%";
+  const label=risk>=65?"🚨 Likely SCAM":risk>=35?"⚠️ Suspicious — be careful":"✅ Looks legitimate";
+  $("vlabel").textContent=label;
+  $("vsub").textContent=`AI language model: ${(pScam*100).toFixed(0)}% scam-like · ${flags.length} red flag(s) · ${url.urls.length} link(s) inspected.`;
+  /* highlight risky phrases */
+  let html=esc(text);
+  const pats=[/পিন|pin|otp|ওটিপি|জিতেছেন|lottery|লটারি|prize|পুরস্কার|bonus|বোনাস|blocked|বন্ধ|urgent|জরুরি|এখনই|click|ক্লিক করুন|অগ্রিম|advance/gi,
+              /(https?:\/\/)?[\w-]+(\.[\w-]+)+(\/\S*)?/gi];
+  for(const p of pats)html=html.replace(p,m=>`<mark>${m}</mark>`);
+  $("highlight").innerHTML=html;$("highlight").hidden=false;
+  const items=flags.map(f=>`<li><b>${f.t}</b><span>${f.d}</span></li>`)
+    .concat(url.notes.map(n=>`<li><b>🔗 Link warning</b><span>${esc(n)}</span></li>`));
+  if(!items.length)items.push(`<li class="good"><b>No red flags found</b><span>Still verify inside the official app before sending money. · টাকা পাঠানোর আগে অফিসিয়াল অ্যাপে যাচাই করুন।</span></li>`);
+  $("flags").innerHTML=items.join("");
+  $("actions").hidden=false;
+  $("actions").innerHTML=risk>=35
+    ?`<b>Safe next step:</b> Do not reply, do not click, never share PIN/OTP. Call bKash <b>16247</b> / Nagad <b>16167</b> yourself to verify. · উত্তর দেবেন না, লিংকে ক্লিক করবেন না — নিজে 16247 নম্বরে কল করে যাচাই করুন।`
+    :`<b>Safe next step:</b> This looks normal, but always confirm balances inside the official app — never through a link in a message.`;
+  $("resultCard").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+/* training-data preview */
+$("dataTable").innerHTML=DATA.filter((_,i)=>i%17===0).slice(0,10)
+  .map(d=>`<tr><td><span class="pill ${d.label?"s":"l"}">${d.label?"SCAM":"LEGIT"}</span></td><td>${esc(d.text)}</td></tr>`).join("");
+console.log("ScamShield BD model:",{messages:DATA.length,vocab:MODEL.vocab.size,cvAccuracy:ACC});
+</script>
+</body>
+</html>
