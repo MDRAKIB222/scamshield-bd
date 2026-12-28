@@ -4,6 +4,43 @@ All notable changes to ScamShield BD are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - 2026-12-28
+
+Detection fixes from an independent code review, with regression tests.
+
+### Fixed
+
+- A PIN/OTP request can no longer be capped to "legitimate" by adding a
+  safety phrase ("do not share this with anyone") to the same message;
+  secret requests now floor the risk score, while genuine OTP alerts
+  (safety wording, no request) stay low.
+- Official domains with `www.` (e.g. `www.bkash.com`) are no longer
+  flagged as look-alike brand domains.
+- Link-shortener matching is whole-hostname only (`microsoft.com` no
+  longer matches `t.co`).
+- Word-boundary matching: "won't" is not "won" (prize bait), and Bangla
+  বন্ধু (friend) is not বন্ধ (closed/blocked).
+- Amounts such as `1,340.50` are no longer counted as links.
+- "Money sent by mistake, send it back" traps (English and Banglish)
+  are now detected as at least suspicious.
+
+### Changed
+
+- Low-risk verdict wording is now "No warning signs found — still
+  verify" instead of "Looks legitimate".
+- Removed the ~100% cross-validation accuracy display: the 396 training
+  rows are variants of 44 hand-written templates, so that score measured
+  template regularity, not real-world accuracy. No real-world accuracy
+  is claimed.
+- Dataset is now 44 templates (22 scam / 22 legitimate) generating 396
+  messages, adding wrong-send scam patterns and everyday legitimate
+  messages.
+
+### Added
+
+- Regression tests (`tests/regression.test.js`) covering the cases
+  above, run by GitHub Actions CI on every push.
+
 ## [1.0.0] - 2026-12-28
 
 First public release as a maintained open-source project.

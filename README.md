@@ -10,7 +10,7 @@ ScamShield BD checks an SMS, WhatsApp, Facebook or email message and tells you �
 
 **Live demo:** https://mdrakib222.github.io/scamshield-bd/
 
-Maintained by Md Rakib Al Mahmud, a student in Bangladesh. The project started at ForgeHacks December 2026 (AI + Cybersecurity track) and is maintained as a free community safety tool.
+Built by Md Rakib Al Mahmud, a student in Bangladesh. The project started at ForgeHacks December 2026 (AI + Cybersecurity track) as a prototype and is kept public as a free community safety tool. It is a small, early-stage project — useful as a first check, not a substitute for verifying in the official app.
 
 ## The problem
 
@@ -19,7 +19,7 @@ Mobile banking (bKash, Nagad, Rocket) is how Bangladesh moves money — includin
 ## Features
 
 1. **Paste any message** — Bangla script, Banglish or English — or tap a built-in sample.
-2. **Instant verdict** — a scam-risk score (0–100) with a plain-language label: *Likely SCAM*, *Suspicious*, or *Looks legitimate*.
+2. **Instant verdict** — a scam-risk score (0–100) with a plain-language label: *Likely SCAM*, *Suspicious*, or *No warning signs found — still verify*.
 3. **Explained, not a black box** — risky phrases are highlighted in the message, each red flag is explained in Bangla and English, and every link in the message is inspected.
 4. **Safe next step** — clear guidance such as: never share your PIN/OTP; call bKash **16247** / Nagad **16167** yourself to verify.
 5. **Current-scam warning banner** — the page carries a warning about the scam pattern circulating right now (for example, callers offering to "switch a paused bKash service back on" in exchange for a code, OTP or PIN).
@@ -35,11 +35,11 @@ ScamShield BD is a single self-contained `index.html` (about 27 KB) with no fram
 
 ## Dataset
 
-The training set is generated in the browser from **40 hand-written message templates** (20 scam, 20 legitimate), each expanded with 9 amount variants, for **360 labelled messages** (180 scam / 180 legitimate). The templates cover Bangladeshi scam patterns — fake bKash/Nagad alerts, prize bait, OTP theft, pay-first job/loan traps, parcel and utility-bill fraud — against real transaction SMS, OTP safety notices and everyday student messages. A sample of the dataset is shown on the page itself, and the full templates are readable in `index.html`.
+The training set is generated in the browser from **44 hand-written message templates** (22 scam, 22 legitimate). Each template is repeated 9 times with amounts drawn from a set of 8 values (and brands/links varied where a template uses them), giving **396 generated messages** (198 scam / 198 legitimate) — these are template variants, not 396 distinct real messages. The templates cover Bangladeshi scam patterns — fake bKash/Nagad alerts, prize bait, OTP theft, pay-first job/loan traps, parcel and utility-bill fraud — against real transaction SMS, OTP safety notices and everyday student messages. A sample of the dataset is shown on the page itself, and the full templates are readable in `index.html`.
 
 ## Evaluation — honestly
 
-5-fold cross-validation is computed live on the page and, on this curated template-based dataset, reports around 100%. **That number is optimistic.** Template variants are far more regular than real scam messages, so cross-validation here mainly proves the pipeline works end to end — it is not a real-world accuracy claim. Real messages are messier, scammers reword constantly, and a determined scammer can evade a word-pattern model. The dataset and code are open so anyone can test harder examples; growing the dataset with real, anonymised, consent-based reported scams is the top roadmap item.
+There is **no real-world accuracy claim**. The 396 training rows are variants generated from 44 templates, so near-duplicates would appear on both sides of any train/test split — a cross-validation score on this data (it computed to ~100% when it was shown) would measure template regularity, not performance on real messages, so it is no longer displayed. Real messages are messier, scammers reword constantly, and a determined scammer can evade a word-pattern model. What does exist is a regression test suite (`tests/regression.test.js`, run in CI) covering known failure cases found in review — for example a PIN request hidden behind a "do not share" phrase, the official `www.bkash.com` domain, and Bangla বন্ধু (friend) vs বন্ধ (closed). Growing the dataset with real, anonymised, consent-based reported scams is the top roadmap item.
 
 ## Privacy
 
@@ -56,6 +56,14 @@ git clone https://github.com/MDRAKIB222/scamshield-bd.git
 cd scamshield-bd
 # then open index.html in your browser
 ```
+
+## Tests
+
+```bash
+node tests/regression.test.js
+```
+
+The tests load the real scoring logic from `index.html` and check known scam/legitimate messages. GitHub Actions runs them on every push.
 
 ## Roadmap
 
@@ -75,7 +83,7 @@ Found a problem with the tool itself? See [SECURITY.md](SECURITY.md).
 
 ## Disclaimer
 
-ScamShield BD is a safety aid, not a guarantee. A "looks legitimate" verdict does not prove a message is genuine, and a "likely scam" verdict is a warning, not proof of fraud. When in doubt, verify inside the official app or call bKash **16247** / Nagad **16167** yourself. Never share your PIN or OTP with anyone — no bank, agent or official will ever ask for them.
+ScamShield BD is a safety aid, not a guarantee. A "no warning signs found" verdict does not prove a message is genuine, and a "likely scam" verdict is a warning, not proof of fraud. When in doubt, verify inside the official app or call bKash **16247** / Nagad **16167** yourself. Never share your PIN or OTP with anyone — no bank, agent or official will ever ask for them.
 
 ## License
 

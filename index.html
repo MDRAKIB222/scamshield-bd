@@ -124,9 +124,9 @@ a{color:var(--teal)}
 
 <section>
   <h2>A real model, not a keyword list</h2>
-  <p class="sub">ScamShield trains a multinomial Naive Bayes text classifier <b>live in your browser</b> on a curated dataset of Bangladeshi scam and legitimate messages (Bangla script, Banglish and English), then fuses it with URL-forensics features. The numbers below are computed on this device, right now, with 5-fold cross-validation — open the console and check.</p>
+  <p class="sub">ScamShield trains a multinomial Naive Bayes text classifier <b>live in your browser</b> on hand-written Bangladeshi scam and legitimate message templates (Bangla script, Banglish and English), then fuses it with URL-forensics and red-flag rules. It is a prototype safety aid: the templates are regular patterns, not a sample of real-world messages, so no real-world accuracy is claimed.</p>
   <div class="stats">
-    <div class="stat"><b id="stAcc">…</b><span>cross-validated accuracy</span></div>
+    <div class="stat"><b>44</b><span>hand-written message templates</span></div>
     <div class="stat"><b id="stData">…</b><span>labelled training messages</span></div>
     <div class="stat"><b id="stVocab">…</b><span>vocabulary tokens learned</span></div>
     <div class="stat"><b>&lt;5ms</b><span>per check, fully offline</span></div>
@@ -183,7 +183,9 @@ const scamTemplates=[
  a=>`Your SIM will be deactivated today. Call now and share the verification code we sent.`,
  a=>`বিদ্যুৎ বিল বকেয়া আছে, আজই পরিশোধ না করলে লাইন কেটে দেওয়া হবে। এই লিংকে পেমেন্ট করুন ${pick(LINKS)}`,
  a=>`Scholarship selected! To receive ${a} taka stipend share your bank PIN and OTP.`,
- a=>`আমি ব্যাংক থেকে বলছি, আপনার কার্ডের তথ্য আপডেট করতে কার্ড নম্বর ও পিন বলুন।`
+ a=>`আমি ব্যাংক থেকে বলছি, আপনার কার্ডের তথ্য আপডেট করতে কার্ড নম্বর ও পিন বলুন।`,
+ a=>`Sorry, money sent by mistake to your number. Please send ${a} taka back right now.`,
+ a=>`Bhai vul kore ${a} taka pathiyechi, taka ta ferot pathao please, khub joruri.`
 ];
 const legitTemplates=[
  a=>`Cash In Tk ${a} from 017XXXXXXXX successful. TrxID 9HX7K2P1Q4. Balance Tk 12,340.50`,
@@ -205,7 +207,9 @@ const legitTemplates=[
  a=>`শুভ জন্মদিন! অনেক অনেক শুভেচ্ছা রইল।`,
  a=>`Your train ticket is confirmed. Seat 34, Bogi Ka, departure 7:40 AM from Rajshahi station.`,
  a=>`ক্লাসের রুটিন পরিবর্তন হয়েছে, নতুন রুটিন নোটিশ বোর্ডে দেওয়া আছে।`,
- a=>`Cash Out Tk ${a} from Agent 013XXXXXXXX successful. Fee Tk 18.50. Balance Tk 9,870.25`
+ a=>`Cash Out Tk ${a} from Agent 013XXXXXXXX successful. Fee Tk 18.50. Balance Tk 9,870.25`,
+ a=>`Sorry, I won't be able to come today. See you tomorrow at class.`,
+ a=>`For details visit the official website or call the helpline from the app.`
 ];
 let seed=42; function rnd(){seed=(seed*1103515245+12345)%2147483648;return seed/2147483648}
 function pick(arr){return arr[Math.floor(rnd()*arr.length)]}
@@ -215,7 +219,7 @@ for(let r=0;r<9;r++)for(const t of legitTemplates)DATA.push({text:t(pick(AMOUNTS
 
 /* ---------- Tokenizer (Bangla script + Latin + digits) ---------- */
 function tokenize(s){
-  return (s.toLowerCase().match(/[\u0980-\u09FF]+|[a-z]+|\d[\d,]*\.?\d*/g)||[])
+  return (s.toLowerCase().replace(/n['\u2019]t\b/g," not").match(/[\u0980-\u09FF]+|[a-z]+|\d[\d,]*\.?\d*/g)||[])
     .map(t=>t.replace(/,/g,"")).filter(t=>t.length>1||/\d/.test(t));
 }
 /* ---------- Multinomial Naive Bayes ---------- */
@@ -237,57 +241,63 @@ function predictNB(model,text){
   const m=Math.max(...logp), e=logp.map(x=>Math.exp(x-m));
   return{pScam:e[1]/(e[0]+e[1]),seen};
 }
-/* 5-fold cross-validation, computed live */
-function crossValidate(data,k=5){
-  const shuffled=[...data];let s=7;const r=()=>{s=(s*1103515245+12345)%2147483648;return s/2147483648};
-  for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]]}
-  let correct=0;
-  for(let f=0;f<k;f++){
-    const test=shuffled.filter((_,i)=>i%k===f), train=shuffled.filter((_,i)=>i%k!==f);
-    const model=trainNB(train);
-    for(const d of test)if((predictNB(model,d.text).pScam>0.5?1:0)===d.label)correct++;
-  }
-  return correct/data.length;
-}
 const MODEL=trainNB(DATA);
-const ACC=crossValidate(DATA);
 document.getElementById("trainN").textContent=DATA.length;
-document.getElementById("stAcc").textContent=(ACC*100).toFixed(1)+"%";
 document.getElementById("stData").textContent=DATA.length;
 document.getElementById("stVocab").textContent=MODEL.vocab.size;
 
 /* ---------- URL forensics + red-flag rules ---------- */
+/* A request for a PIN/OTP/code is the strongest scam signal there is.
+   Safety sentences ("never ask", "do not share") are stripped first, so a
+   genuine OTP alert is not flagged — and so a scammer cannot hide a real
+   request behind a safety phrase. */
+function hasSecretRequest(text){
+  const cleaned=text
+    .replace(/[^.!?।]*(never ask|do not share|don't share|never share)[^.!?।]*/gi," ")
+    .replace(/[^.!?।]*(কখনো[^।]*চায় না|শেয়ার করবেন না|কারো সাথে শেয়ার)[^.!?।]*/g," ");
+  const secret="(pin|otp|পিন|ওটিপি|verification code|ভেরিফিকেশন কোড|code|কোড)";
+  const verb="(send|share|give|tell|enter|provide|confirm with|পাঠান|পাঠাও|দিন|দাও|বলুন|বলো|pathan|pathao|din|bolun)";
+  return new RegExp(verb+"[^.!?।]{0,40}"+secret,"i").test(cleaned)
+      || new RegExp(secret+"[^.!?।]{0,25}"+verb,"i").test(cleaned)
+      || /(পিন|pin|otp|ওটিপি)[^.!?।]{0,20}(দিয়ে|diye)/i.test(cleaned);
+}
+const WRONG_SEND=/(sent by mistake|wrong (number|account)|send (it|the money|taka) back|return the (money|taka)|ভুল করে[^।]*(পাঠ|টাকা)|ফেরত (পাঠান|পাঠাও|দিন)|vul kore|bhul kore|ferot (pathao|pathan|din))/i;
 const RULES=[
- {re:/(পিন|\bpin\b)/i,w:26,t:"Asks for your PIN",d:"bKash/Nagad never ask for your PIN. Anyone asking is a scammer. · বিকাশ কখনো পিন চায় না।"},
- {re:/(otp|ওটিপি|verification code|ভেরিফিকেশন কোড)/i,w:22,t:"Asks for OTP / code",d:"Sharing an OTP hands over your account. Real alerts say never share it. · OTP শেয়ার মানেই অ্যাকাউন্ট হস্তান্তর।"},
- {re:/(জিতেছেন|জিতেছ|won|winner|lottery|লটারি|prize|পুরস্কার|বোনাস|bonus)/i,w:20,t:"Prize / lottery bait",d:"You cannot win a lottery you never entered. · অংশ না নেওয়া লটারিতে জেতা যায় না।"},
- {re:/(বন্ধ|blocked|suspended|deactivat|হ্যাক|hack|জরুরি|urgent|immediately|এখনই|within 24)/i,w:16,t:"Fear + urgency pressure",d:"Scammers rush you so you cannot think or verify. · তাড়াহুড়া করানোই প্রতারণার কৌশল।"},
+ {test:t=>hasSecretRequest(t)&&/(পিন|\bpin\b)/i.test(t),w:26,t:"Asks for your PIN",d:"bKash/Nagad never ask for your PIN. Anyone asking is a scammer. · বিকাশ কখনো পিন চায় না।"},
+ {test:t=>hasSecretRequest(t)&&/(otp|ওটিপি|verification code|ভেরিফিকেশন কোড|\bcode\b|কোড)/i.test(t),w:22,t:"Asks for OTP / code",d:"Sharing an OTP hands over your account. Real alerts say never share it. · OTP শেয়ার মানেই অ্যাকাউন্ট হস্তান্তর।"},
+ {re:/(জিতেছেন|জিতেছ|(?<![a-z])won(?![a-z'])|\bwinner\b|lottery|লটারি|prize|পুরস্কার|বোনাস|bonus)/i,w:20,t:"Prize / lottery bait",d:"You cannot win a lottery you never entered. · অংশ না নেওয়া লটারিতে জেতা যায় না।"},
+ {re:/(বন্ধ(?!ু)|blocked|suspended|deactivat|হ্যাক|hack|জরুরি|urgent|immediately|এখনই|within 24)/i,w:16,t:"Fear + urgency pressure",d:"Scammers rush you so you cannot think or verify. · তাড়াহুড়া করানোই প্রতারণার কৌশল।"},
  {re:/(অগ্রিম|advance|registration fee|প্রসেসিং ফি|processing fee|আগে পাঠান|send first)/i,w:18,t:"Pay-first trap",d:"Real jobs/loans/prizes never demand money first. · আগে টাকা চাইলে সেটা ফাঁদ।"},
  {re:/(কাউকে বলো না|don't tell|do not tell|গোপন)/i,w:14,t:"Secrecy demand",d:"“Don't tell anyone” isolates you from help. · গোপন রাখতে বলা বিপদের লক্ষণ।"},
- {re:/(ক্লিক করুন|click|login করুন|লগইন করুন|verify now|আপডেট করুন)/i,w:10,t:"Pushes you to act on a link",d:"Official services work inside their app, not random links. · অফিসিয়াল কাজ অ্যাপের ভিতরেই হয়।"}
+ {re:/(ক্লিক করুন|click|login করুন|লগইন করুন|verify now|আপডেট করুন)/i,w:10,t:"Pushes you to act on a link",d:"Official services work inside their app, not random links. · অফিসিয়াল কাজ অ্যাপের ভিতরেই হয়।"},
+ {re:WRONG_SEND,w:30,t:"“Sent by mistake, send it back”",d:"A classic trap: no real money arrived, or it is reversed later. Check your balance in the official app first. · আগে অফিসিয়াল অ্যাপে ব্যালেন্স যাচাই করুন।"}
 ];
 function urlRisk(text){
-  const urls=text.match(/(https?:\/\/)?[\w-]+(\.[\w-]+)+(\/\S*)?/gi)||[];
+  const urls=text.match(/(https?:\/\/)?[\w-]+(\.[\w-]+)*\.[a-z]{2,}(\/\S*)?/gi)||[];
   let score=0;const notes=[];
   for(const u of urls){
     const host=u.replace(/^https?:\/\//i,"").split("/")[0].toLowerCase();
-    if(/^(bkash|nagad|rocket)\.com$/.test(host))continue;
+    if(/^(www\.)?(bkash|nagad|rocket|upay)\.com$/.test(host)||/\.(bkash|nagad|rocket|upay)\.com$/.test(host))continue;
     if(/(bkash|nagad|rocket|upay)/.test(host)){score+=30;notes.push(`Look-alike brand domain: ${host} — not the official site.`)}
     if(/\.(xyz|top|click|site|online|icu|buzz)$/.test(host)){score+=14;notes.push(`Suspicious domain ending: ${host}`)}
-    if(/(bit\.ly|tinyurl|t\.co|cutt\.ly)/.test(host)){score+=14;notes.push(`Shortened link hides the real destination: ${host}`)}
+    if(/^(bit\.ly|tinyurl\.com|t\.co|cutt\.ly|rb\.gy|is\.gd)$/.test(host)){score+=14;notes.push(`Shortened link hides the real destination: ${host}`)}
     if(/^\d+\.\d+\.\d+\.\d+$/.test(host)){score+=20;notes.push(`Raw IP address link: ${host}`)}
     if((host.match(/-/g)||[]).length>=2){score+=8;notes.push(`Hyphen-stuffed domain: ${host}`)}
   }
   return{score:Math.min(score,45),notes,urls};
 }
 function analyze(text){
-  const {pScam}=predictNB(MODEL,text);
+  const {pScam}=predictNB(MODEL,text.replace(/(https?:\/\/)?[\w-]+(\.[\w-]+)*\.[a-z]{2,}(\/\S*)?/gi," "));
   const flags=[];let ruleScore=0;
-  for(const r of RULES)if(r.re.test(text)){ruleScore+=r.w;flags.push(r)}
+  for(const r of RULES)if(r.test?r.test(text):r.re.test(text)){ruleScore+=r.w;flags.push(r)}
   const u=urlRisk(text);
   /* fuse: model probability + rule evidence + url forensics */
   let risk=Math.round(Math.min(99,Math.max(1,pScam*72+Math.min(ruleScore,40)*0.55+u.score*0.6)));
-  if(/never ask|কখনো.*চায় না|do not share|শেয়ার করবেন না/i.test(text)&&ruleScore<30)risk=Math.min(risk,18);
+  /* A PIN/OTP request or wrong-send trap can never be talked down to
+     "legitimate" by a safety phrase in the same message. */
+  if(hasSecretRequest(text))risk=Math.max(risk,75);
+  if(WRONG_SEND.test(text))risk=Math.max(risk,55);
+  if(!hasSecretRequest(text)&&/never ask|কখনো.*চায় না|do not share|শেয়ার করবেন না/i.test(text)&&ruleScore<30)risk=Math.min(risk,18);
   if(/trxid/i.test(text)&&/balance/i.test(text)&&ruleScore===0)risk=Math.min(risk,9);
   return{risk,pScam,flags,url:u};
 }
@@ -310,13 +320,13 @@ function run(){
   const g=$("gauge");g.style.setProperty("--p",risk);
   g.style.setProperty("--gc",risk>=65?"var(--red)":risk>=35?"var(--amber)":"var(--green)");
   $("score").textContent=risk+"%";
-  const label=risk>=65?"🚨 Likely SCAM":risk>=35?"⚠️ Suspicious — be careful":"✅ Looks legitimate";
+  const label=risk>=65?"🚨 Likely SCAM":risk>=35?"⚠️ Suspicious — be careful":"✅ No warning signs found — still verify";
   $("vlabel").textContent=label;
   $("vsub").textContent=`AI language model: ${(pScam*100).toFixed(0)}% scam-like · ${flags.length} red flag(s) · ${url.urls.length} link(s) inspected.`;
   /* highlight risky phrases */
   let html=esc(text);
-  const pats=[/পিন|pin|otp|ওটিপি|জিতেছেন|lottery|লটারি|prize|পুরস্কার|bonus|বোনাস|blocked|বন্ধ|urgent|জরুরি|এখনই|click|ক্লিক করুন|অগ্রিম|advance/gi,
-              /(https?:\/\/)?[\w-]+(\.[\w-]+)+(\/\S*)?/gi];
+  const pats=[/পিন|pin|otp|ওটিপি|জিতেছেন|lottery|লটারি|prize|পুরস্কার|bonus|বোনাস|blocked|বন্ধ(?!ু)|urgent|জরুরি|এখনই|click|ক্লিক করুন|অগ্রিম|advance/gi,
+              /(https?:\/\/)?[\w-]+(\.[\w-]+)*\.[a-z]{2,}(\/\S*)?/gi];
   for(const p of pats)html=html.replace(p,m=>`<mark>${m}</mark>`);
   $("highlight").innerHTML=html;$("highlight").hidden=false;
   const items=flags.map(f=>`<li><b>${f.t}</b><span>${f.d}</span></li>`)
@@ -326,13 +336,13 @@ function run(){
   $("actions").hidden=false;
   $("actions").innerHTML=risk>=35
     ?`<b>Safe next step:</b> Do not reply, do not click, never share PIN/OTP. Call bKash <b>16247</b> / Nagad <b>16167</b> yourself to verify. · উত্তর দেবেন না, লিংকে ক্লিক করবেন না — নিজে 16247 নম্বরে কল করে যাচাই করুন।`
-    :`<b>Safe next step:</b> This looks normal, but always confirm balances inside the official app — never through a link in a message.`;
+    :`<b>Safe next step:</b> No warning signs found, but that is not proof a message is genuine. Always confirm balances inside the official app — never through a link in a message. · সতর্ক সংকেত পাওয়া যায়নি, তবু অফিসিয়াল অ্যাপে যাচাই করুন।`;
   $("resultCard").scrollIntoView({behavior:"smooth",block:"nearest"});
 }
 /* training-data preview */
 $("dataTable").innerHTML=DATA.filter((_,i)=>i%17===0).slice(0,10)
   .map(d=>`<tr><td><span class="pill ${d.label?"s":"l"}">${d.label?"SCAM":"LEGIT"}</span></td><td>${esc(d.text)}</td></tr>`).join("");
-console.log("ScamShield BD model:",{messages:DATA.length,vocab:MODEL.vocab.size,cvAccuracy:ACC});
+console.log("ScamShield BD model:",{messages:DATA.length,vocab:MODEL.vocab.size});
 </script>
 </body>
 </html>
